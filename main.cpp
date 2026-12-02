@@ -7,7 +7,13 @@ using namespace std;
 
 // Function prototypes
 bool at_least_two_alive(bool A_alive, bool B_alive, bool C_alive);
+
 void test_at_least_two_alive(void);
+
+void Aaron_shoots1(bool& B_alive, bool& C_alive);
+void Bob_shoots(bool& A_alive, bool& C_alive);
+void Charlie_shoots(bool& A_alive, bool& B_alive);
+void Aaron_shoots2(bool& B_alive, bool& C_alive);
 
 int main()
 {
@@ -38,4 +44,5 @@ void test_at_least_two_alive(void)
 
     cout << "All at_least_two_alive tests passed!" << endl;
 }
+
 
