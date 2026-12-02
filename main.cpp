@@ -17,7 +17,7 @@ void Aaron_shoots2(bool& B_alive, bool& C_alive);
 
 int main()
 {
-    // Run the test
+    srand(time(NULL));
     test_at_least_two_alive();
 
     return 0;
