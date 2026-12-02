@@ -7,18 +7,35 @@ using namespace std;
 
 // Function prototypes
 bool at_least_two_alive(bool A_alive, bool B_alive, bool C_alive);
-
 void test_at_least_two_alive(void);
-
-// Add the other function prototypes here later
 
 int main()
 {
-    // We will add the simulation code here later
+    // Run the test
+    test_at_least_two_alive();
+
+    return 0;
 }
 
-// Function implementation
+// Checks whether at least two people are alive
 bool at_least_two_alive(bool a_alive, bool b_alive, bool c_alive)
 {
     return (a_alive + b_alive + c_alive) >= 2;
 }
+
+// Tests at_least_two_alive()
+void test_at_least_two_alive(void)
+{
+    assert(at_least_two_alive(true, true, true) == true);
+    assert(at_least_two_alive(true, true, false) == true);
+    assert(at_least_two_alive(true, false, true) == true);
+    assert(at_least_two_alive(false, true, true) == true);
+
+    assert(at_least_two_alive(true, false, false) == false);
+    assert(at_least_two_alive(false, true, false) == false);
+    assert(at_least_two_alive(false, false, true) == false);
+    assert(at_least_two_alive(false, false, false) == false);
+
+    cout << "All at_least_two_alive tests passed!" << endl;
+}
+
