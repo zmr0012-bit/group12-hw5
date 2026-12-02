@@ -5,19 +5,26 @@
 
 using namespace std;
 
+// Constants
+const int DUEL_COUNT = 10000;
+const int AARON_HIT_ODDS = 3;
+const int BOB_HIT_ODDS = 2;
+const int CHARLIE_HIT_ODDS = 1;
+
 // Function prototypes
 bool at_least_two_alive(bool A_alive, bool B_alive, bool C_alive);
-
-void test_at_least_two_alive(void);
 
 void Aaron_shoots1(bool& B_alive, bool& C_alive);
 void Bob_shoots(bool& A_alive, bool& C_alive);
 void Charlie_shoots(bool& A_alive, bool& B_alive);
 void Aaron_shoots2(bool& B_alive, bool& C_alive);
 
+void test_at_least_two_alive(void);
+
 int main()
 {
     srand(time(NULL));
+
     test_at_least_two_alive();
 
     return 0;
@@ -32,17 +39,40 @@ bool at_least_two_alive(bool a_alive, bool b_alive, bool c_alive)
 // Tests at_least_two_alive()
 void test_at_least_two_alive(void)
 {
+    cout << "Unit Testing 1: Function - at_least_two_alive()" << endl;
+
+    cout << "Case 1: Aaron alive, Bob alive, Charlie alive" << endl;
     assert(at_least_two_alive(true, true, true) == true);
-    assert(at_least_two_alive(true, true, false) == true);
-    assert(at_least_two_alive(true, false, true) == true);
+    cout << "Case passed ..." << endl;
+
+    cout << "Case 2: Aaron dead, Bob alive, Charlie alive" << endl;
     assert(at_least_two_alive(false, true, true) == true);
+    cout << "Case passed ..." << endl;
 
-    assert(at_least_two_alive(true, false, false) == false);
-    assert(at_least_two_alive(false, true, false) == false);
+    cout << "Case 3: Aaron alive, Bob dead, Charlie alive" << endl;
+    assert(at_least_two_alive(true, false, true) == true);
+    cout << "Case passed ..." << endl;
+
+    cout << "Case 4: Aaron alive, Bob alive, Charlie dead" << endl;
+    assert(at_least_two_alive(true, true, false) == true);
+    cout << "Case passed ..." << endl;
+
+    cout << "Case 5: Aaron dead, Bob dead, Charlie alive" << endl;
     assert(at_least_two_alive(false, false, true) == false);
-    assert(at_least_two_alive(false, false, false) == false);
+    cout << "Case passed ..." << endl;
 
-    cout << "All at_least_two_alive tests passed!" << endl;
+    cout << "Case 6: Aaron dead, Bob alive, Charlie dead" << endl;
+    assert(at_least_two_alive(false, true, false) == false);
+    cout << "Case passed ..." << endl;
+
+    cout << "Case 7: Aaron alive, Bob dead, Charlie dead" << endl;
+    assert(at_least_two_alive(true, false, false) == false);
+    cout << "Case passed ..." << endl;
+
+    cout << "Case 8: Aaron dead, Bob dead, Charlie dead" << endl;
+    assert(at_least_two_alive(false, false, false) == false);
+    cout << "Case passed ..." << endl;
 }
+
 
 
