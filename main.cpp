@@ -5,8 +5,10 @@
 
 using namespace std;
 
-// Constants
+// Number of duels
 const int DUEL_COUNT = 10000;
+
+// Hit odds
 const int AARON_HIT_ODDS = 3;
 const int BOB_HIT_ODDS = 2;
 const int CHARLIE_HIT_ODDS = 1;
@@ -14,92 +16,116 @@ const int CHARLIE_HIT_ODDS = 1;
 // Function prototypes
 bool at_least_two_alive(bool A_alive, bool B_alive, bool C_alive);
 
-// ANDREW: Four shooting functions
 void Aaron_shoots1(bool& B_alive, bool& C_alive);
 void Bob_shoots(bool& A_alive, bool& C_alive);
 void Charlie_shoots(bool& A_alive, bool& B_alive);
 void Aaron_shoots2(bool& B_alive, bool& C_alive);
 
-// Unit test function prototypes
 void test_at_least_two_alive(void);
-
 void test_Aaron_shoots1(void);
 void test_Bob_shoots(void);
 void test_Charlie_shoots(void);
 void test_Aaron_shoots2(void);
 
-// ZOE: Strategy 1 simulation prototype
 double simulate_strategy1();
+double simulate_strategy2();
 
 int main()
 {
-    srand(time(NULL));
+    srand(time(0));
 
-    // ZOE: Run the unit test for at_least_two_alive()
+    // Run all five unit tests
     test_at_least_two_alive();
-
-    // ANDREW: Run the unit tests for the four shooting functions
     test_Aaron_shoots1();
     test_Bob_shoots();
     test_Charlie_shoots();
     test_Aaron_shoots2();
 
-    // ZOE: Run Strategy 1 simulation
-    simulate_strategy1();
+    // Run both strategies
+    double strategy1 = simulate_strategy1();
+    double strategy2 = simulate_strategy2();
 
-    // ZOE: Strategy 2 simulation will be added here later.
+    // Compare Aaron's win percentages
+    cout << "\nStrategy Comparison" << endl;
+
+    cout << "Aaron's Strategy 1 win percentage: "
+         << strategy1 << "%" << endl;
+
+    cout << "Aaron's Strategy 2 win percentage: "
+         << strategy2 << "%" << endl;
+
+    if (strategy2 > strategy1)
+        cout << "Strategy 2 is better for Aaron." << endl;
+    else
+        cout << "Strategy 1 had a higher result in this simulation." << endl;
 
     return 0;
 }
 
-// ZOE: Checks whether at least two people are alive
-bool at_least_two_alive(bool a_alive, bool b_alive, bool c_alive)
+// ==========================================
+// ZOE: AT LEAST TWO ALIVE
+// ==========================================
+
+bool at_least_two_alive(bool A_alive, bool B_alive, bool C_alive)
 {
-    return (a_alive + b_alive + c_alive) >= 2;
+    int alive_count = 0;
+
+    if (A_alive)
+        alive_count++;
+
+    if (B_alive)
+        alive_count++;
+
+    if (C_alive)
+        alive_count++;
+
+    return alive_count >= 2;
 }
 
-// ZOE: Unit test - Tests at_least_two_alive()
+// ==========================================
+// ZOE: UNIT TEST FOR AT LEAST TWO ALIVE
+// ==========================================
+
 void test_at_least_two_alive(void)
 {
-    cout << "Unit Testing 1: Function - at_least_two_alive()" << endl;
+    cout << "Unit Testing 1: Function at_least_two_alive()" << endl;
 
-    cout << "Case 1: Aaron alive, Bob alive, Charlie alive" << endl;
+    cout << "Case 1: All three alive" << endl;
     assert(at_least_two_alive(true, true, true) == true);
     cout << "Case passed ..." << endl;
 
-    cout << "Case 2: Aaron dead, Bob alive, Charlie alive" << endl;
-    assert(at_least_two_alive(false, true, true) == true);
-    cout << "Case passed ..." << endl;
-
-    cout << "Case 3: Aaron alive, Bob dead, Charlie alive" << endl;
-    assert(at_least_two_alive(true, false, true) == true);
-    cout << "Case passed ..." << endl;
-
-    cout << "Case 4: Aaron alive, Bob alive, Charlie dead" << endl;
+    cout << "Case 2: Aaron and Bob alive" << endl;
     assert(at_least_two_alive(true, true, false) == true);
     cout << "Case passed ..." << endl;
 
-    cout << "Case 5: Aaron dead, Bob dead, Charlie alive" << endl;
-    assert(at_least_two_alive(false, false, true) == false);
+    cout << "Case 3: Aaron and Charlie alive" << endl;
+    assert(at_least_two_alive(true, false, true) == true);
     cout << "Case passed ..." << endl;
 
-    cout << "Case 6: Aaron dead, Bob alive, Charlie dead" << endl;
-    assert(at_least_two_alive(false, true, false) == false);
+    cout << "Case 4: Bob and Charlie alive" << endl;
+    assert(at_least_two_alive(false, true, true) == true);
     cout << "Case passed ..." << endl;
 
-    cout << "Case 7: Aaron alive, Bob dead, Charlie dead" << endl;
+    cout << "Case 5: Only Aaron alive" << endl;
     assert(at_least_two_alive(true, false, false) == false);
     cout << "Case passed ..." << endl;
 
-    cout << "Case 8: Aaron dead, Bob dead, Charlie dead" << endl;
+    cout << "Case 6: Only Bob alive" << endl;
+    assert(at_least_two_alive(false, true, false) == false);
+    cout << "Case passed ..." << endl;
+
+    cout << "Case 7: Only Charlie alive" << endl;
+    assert(at_least_two_alive(false, false, true) == false);
+    cout << "Case passed ..." << endl;
+
+    cout << "Case 8: Nobody alive" << endl;
     assert(at_least_two_alive(false, false, false) == false);
     cout << "Case passed ..." << endl;
 }
 
-// ANDREW: Shooting functions
-// A shooter with hit odds N hits with probability 1/N (rand() % N == 0).
-// These functions print nothing, so the 10,000-duel simulations don't
-// flood the Jenkins console. The unit tests print what happens.
+// ==========================================
+// ANDREW: SHOOTING FUNCTIONS
+// ==========================================
 
 // Strategy 1: Aaron shoots at the most accurate opponent still alive
 void Aaron_shoots1(bool& B_alive, bool& C_alive)
@@ -163,7 +189,10 @@ void Aaron_shoots2(bool& B_alive, bool& C_alive)
     Aaron_shoots1(B_alive, C_alive);
 }
 
-// ANDREW: Unit tests for the shooting functions
+// ==========================================
+// ANDREW: UNIT TESTS FOR SHOOTING FUNCTIONS
+// ==========================================
+
 // Shots are random, so the asserts check what must always be true:
 // the right target is chosen and nobody else is ever harmed.
 
@@ -344,4 +373,74 @@ double simulate_strategy1()
 
     return Aaron_percentage;
 }
+
+// ==========================================
+// ZOE: STRATEGY 2 SIMULATION
+// ==========================================
+
+double simulate_strategy2()
+{
+    int Aaron_wins = 0;
+    int Bob_wins = 0;
+    int Charlie_wins = 0;
+
+    for (int i = 0; i < DUEL_COUNT; i++)
+    {
+        bool A_alive = true;
+        bool B_alive = true;
+        bool C_alive = true;
+        bool first_Aaron_turn = true;
+
+        while (at_least_two_alive(A_alive, B_alive, C_alive))
+        {
+            if (A_alive)
+            {
+                if (first_Aaron_turn)
+                {
+                    Aaron_shoots2(B_alive, C_alive);
+                    first_Aaron_turn = false;
+                }
+                else
+                {
+                    Aaron_shoots1(B_alive, C_alive);
+                }
+            }
+
+            if (B_alive)
+                Bob_shoots(A_alive, C_alive);
+
+            if (C_alive)
+                Charlie_shoots(A_alive, B_alive);
+        }
+
+        if (A_alive)
+            Aaron_wins++;
+        else if (B_alive)
+            Bob_wins++;
+        else
+            Charlie_wins++;
+    }
+
+    double Aaron_percentage =
+        (double)Aaron_wins / DUEL_COUNT * 100;
+
+    cout << "\nStrategy 2 Results" << endl;
+    cout << "Aaron wins: " << Aaron_wins << endl;
+    cout << "Bob wins: " << Bob_wins << endl;
+    cout << "Charlie wins: " << Charlie_wins << endl;
+
+    cout << "\nWin Percentages" << endl;
+
+    cout << "Aaron: "
+         << (double)Aaron_wins / DUEL_COUNT * 100 << "%" << endl;
+
+    cout << "Bob: "
+         << (double)Bob_wins / DUEL_COUNT * 100 << "%" << endl;
+
+    cout << "Charlie: "
+         << (double)Charlie_wins / DUEL_COUNT * 100 << "%" << endl;
+
+    return Aaron_percentage;
+}
+
 
