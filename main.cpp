@@ -55,7 +55,7 @@ int main()
          << strategy2 << "%" << endl;
 
     if (strategy2 > strategy1)
-        cout << "Strategy 2 is better for Aaron." << endl;
+        cout << "Strategy 2 is better than strategy 1." << endl;
     else
         cout << "Strategy 1 had a higher result in this simulation." << endl;
 
@@ -126,6 +126,10 @@ void test_at_least_two_alive(void)
 // ==========================================
 // ANDREW: SHOOTING FUNCTIONS
 // ==========================================
+
+// A shooter with hit odds N hits with probability 1/N (rand() % N == 0).
+// These functions print nothing, so the 10,000-duel simulations don't
+// flood the Jenkins console. The unit tests print what happens.
 
 // Strategy 1: Aaron shoots at the most accurate opponent still alive
 void Aaron_shoots1(bool& B_alive, bool& C_alive)
@@ -322,56 +326,63 @@ void test_Aaron_shoots2(void)
 
 double simulate_strategy1()
 {
-    int Aaron_wins = 0;
-    int Bob_wins = 0;
-    int Charlie_wins = 0;
+    int total_Aaron_wins = 0;
+    int total_Bob_wins = 0;
+    int total_Charlie_wins = 0;
 
-    for (int i = 0; i < DUEL_COUNT; i++)
+    for (int run = 1; run <= 10; run++)
     {
-        bool A_alive = true;
-        bool B_alive = true;
-        bool C_alive = true;
+        int Aaron_wins = 0;
+        int Bob_wins = 0;
+        int Charlie_wins = 0;
 
-        while (at_least_two_alive(A_alive, B_alive, C_alive))
+        for (int i = 0; i < DUEL_COUNT; i++)
         {
+            bool A_alive = true;
+            bool B_alive = true;
+            bool C_alive = true;
+
+            while (at_least_two_alive(A_alive, B_alive, C_alive))
+            {
+                if (A_alive)
+                    Aaron_shoots1(B_alive, C_alive);
+
+                if (B_alive)
+                    Bob_shoots(A_alive, C_alive);
+
+                if (C_alive)
+                    Charlie_shoots(A_alive, B_alive);
+            }
+
             if (A_alive)
-                Aaron_shoots1(B_alive, C_alive);
-
-            if (B_alive)
-                Bob_shoots(A_alive, C_alive);
-
-            if (C_alive)
-                Charlie_shoots(A_alive, B_alive);
+                Aaron_wins++;
+            else if (B_alive)
+                Bob_wins++;
+            else
+                Charlie_wins++;
         }
 
-        if (A_alive)
-            Aaron_wins++;
-        else if (B_alive)
-            Bob_wins++;
-        else
-            Charlie_wins++;
+        total_Aaron_wins += Aaron_wins;
+        total_Bob_wins += Bob_wins;
+        total_Charlie_wins += Charlie_wins;
+
+        cout << "\nStrategy 1 - Run " << run << endl;
+        cout << "Aaron: " << Aaron_wins << endl;
+        cout << "Bob: " << Bob_wins << endl;
+        cout << "Charlie: " << Charlie_wins << endl;
     }
 
-    double Aaron_percentage =
-        (double)Aaron_wins / DUEL_COUNT * 100;
-
-    cout << "\nStrategy 1 Results" << endl;
-    cout << "Aaron wins: " << Aaron_wins << endl;
-    cout << "Bob wins: " << Bob_wins << endl;
-    cout << "Charlie wins: " << Charlie_wins << endl;
+    cout << "\nStrategy 1 Overall Results" << endl;
+    cout << "Aaron: " << total_Aaron_wins << endl;
+    cout << "Bob: " << total_Bob_wins << endl;
+    cout << "Charlie: " << total_Charlie_wins << endl;
 
     cout << "\nWin Percentages" << endl;
+    cout << "Aaron: " << (double)total_Aaron_wins / (DUEL_COUNT * 10) * 100 << "%" << endl;
+    cout << "Bob: " << (double)total_Bob_wins / (DUEL_COUNT * 10) * 100 << "%" << endl;
+    cout << "Charlie: " << (double)total_Charlie_wins / (DUEL_COUNT * 10) * 100 << "%" << endl;
 
-    cout << "Aaron: "
-         << (double)Aaron_wins / DUEL_COUNT * 100 << "%" << endl;
-
-    cout << "Bob: "
-         << (double)Bob_wins / DUEL_COUNT * 100 << "%" << endl;
-
-    cout << "Charlie: "
-         << (double)Charlie_wins / DUEL_COUNT * 100 << "%" << endl;
-
-    return Aaron_percentage;
+    return (double)total_Aaron_wins / (DUEL_COUNT * 10) * 100;
 }
 
 // ==========================================
@@ -380,67 +391,75 @@ double simulate_strategy1()
 
 double simulate_strategy2()
 {
-    int Aaron_wins = 0;
-    int Bob_wins = 0;
-    int Charlie_wins = 0;
+    int total_Aaron_wins = 0;
+    int total_Bob_wins = 0;
+    int total_Charlie_wins = 0;
 
-    for (int i = 0; i < DUEL_COUNT; i++)
+    for (int run = 1; run <= 10; run++)
     {
-        bool A_alive = true;
-        bool B_alive = true;
-        bool C_alive = true;
-        bool first_Aaron_turn = true;
+        int Aaron_wins = 0;
+        int Bob_wins = 0;
+        int Charlie_wins = 0;
 
-        while (at_least_two_alive(A_alive, B_alive, C_alive))
+        for (int i = 0; i < DUEL_COUNT; i++)
         {
-            if (A_alive)
+            bool A_alive = true;
+            bool B_alive = true;
+            bool C_alive = true;
+            bool first_Aaron_turn = true;
+
+            while (at_least_two_alive(A_alive, B_alive, C_alive))
             {
-                if (first_Aaron_turn)
+                if (A_alive)
                 {
-                    Aaron_shoots2(B_alive, C_alive);
-                    first_Aaron_turn = false;
+                    if (first_Aaron_turn)
+                    {
+                        Aaron_shoots2(B_alive, C_alive);
+                        first_Aaron_turn = false;
+                    }
+                    else
+                    {
+                        Aaron_shoots1(B_alive, C_alive);
+                    }
                 }
-                else
-                {
-                    Aaron_shoots1(B_alive, C_alive);
-                }
+
+                if (B_alive)
+                    Bob_shoots(A_alive, C_alive);
+
+                if (C_alive)
+                    Charlie_shoots(A_alive, B_alive);
             }
 
-            if (B_alive)
-                Bob_shoots(A_alive, C_alive);
-
-            if (C_alive)
-                Charlie_shoots(A_alive, B_alive);
+            if (A_alive)
+                Aaron_wins++;
+            else if (B_alive)
+                Bob_wins++;
+            else
+                Charlie_wins++;
         }
 
-        if (A_alive)
-            Aaron_wins++;
-        else if (B_alive)
-            Bob_wins++;
-        else
-            Charlie_wins++;
+        total_Aaron_wins += Aaron_wins;
+        total_Bob_wins += Bob_wins;
+        total_Charlie_wins += Charlie_wins;
+
+        cout << "\nStrategy 2 - Run " << run << endl;
+        cout << "Aaron: " << Aaron_wins << endl;
+        cout << "Bob: " << Bob_wins << endl;
+        cout << "Charlie: " << Charlie_wins << endl;
     }
 
-    double Aaron_percentage =
-        (double)Aaron_wins / DUEL_COUNT * 100;
-
-    cout << "\nStrategy 2 Results" << endl;
-    cout << "Aaron wins: " << Aaron_wins << endl;
-    cout << "Bob wins: " << Bob_wins << endl;
-    cout << "Charlie wins: " << Charlie_wins << endl;
+    cout << "\nStrategy 2 Overall Results" << endl;
+    cout << "Aaron: " << total_Aaron_wins << endl;
+    cout << "Bob: " << total_Bob_wins << endl;
+    cout << "Charlie: " << total_Charlie_wins << endl;
 
     cout << "\nWin Percentages" << endl;
+    cout << "Aaron: " << (double)total_Aaron_wins / (DUEL_COUNT * 10) * 100 << "%" << endl;
+    cout << "Bob: " << (double)total_Bob_wins / (DUEL_COUNT * 10) * 100 << "%" << endl;
+    cout << "Charlie: " << (double)total_Charlie_wins / (DUEL_COUNT * 10) * 100 << "%" << endl;
 
-    cout << "Aaron: "
-         << (double)Aaron_wins / DUEL_COUNT * 100 << "%" << endl;
-
-    cout << "Bob: "
-         << (double)Bob_wins / DUEL_COUNT * 100 << "%" << endl;
-
-    cout << "Charlie: "
-         << (double)Charlie_wins / DUEL_COUNT * 100 << "%" << endl;
-
-    return Aaron_percentage;
+    return (double)total_Aaron_wins / (DUEL_COUNT * 10) * 100;
 }
+
 
 
